@@ -1,59 +1,36 @@
 # LogistikAir
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+LogistikAir est une application Angular 22 qui permet d’affecter des colis à deux véhicules électriques. Le Cargo-Bike accepte jusqu’à 150 kg et l’e-Van jusqu’à 500 kg. L’application calcule le poids embarqué et refuse toute affectation qui dépasserait la capacité du véhicule choisi.
 
-## Development server
+## Installation et lancement
 
-To start a local development server, run:
+Depuis la racine du projet, avec Node.js et npm installés :
 
-```bash
-ng serve
-```
+| Action | Commande |
+|---|---|
+| Installer les dépendances | `npm install` |
+| Démarrer l’application | `npx ng serve` |
+| Lancer les tests unitaires | `npx ng test` |
+| Compiler pour la production | `npx ng build` |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Avec `ng serve`, ouvrir l’adresse locale indiquée dans le terminal.
+Le préfixe `npx` utilise la version d’Angular CLI installée dans le projet.
 
-## Code scaffolding
+## Jeu d’essai
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Au démarrage, 2 colis sont en attente et 120 kg sont embarqués. Le colis PKG-104 est ramené de -10 kg à 1 kg. Son véhicule étant inconnu, il rejoint la liste des colis à affecter.
 
-```bash
-ng generate component component-name
-```
+| Scénario | Manipulation | Résultat attendu |
+|---|---|---|
+| Dépassement de la charge maximale | Lancer les tests. Le test de surcharge tente d’ajouter un colis de 131 kg au Cargo-Bike, déjà chargé à 20 kg. | L’affectation est refusée. Le message indique 151 kg pour une capacité de 150 kg. Le colis reste en attente et le total embarqué reste à 120 kg. |
+| Non-exécution du balisage XSS | Observer le destinataire de PKG-103 dans la liste d’attente, puis affecter ce colis au Cargo-Bike et observer sa carte. | La balise image apparaît comme du texte dans les deux vues. Aucun élément image n’est créé à partir du destinataire et aucun script n’est exécuté. |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Technical note
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `@Service()` makes the dispatch service available to Angular.
+- The main component uses `inject()` to get this service.
+- A `signal` stores the parcels and updates when an assignment changes.
+- `computed()` calculates the remaining parcel count and the total loaded weight.
+- Each vehicle card uses `input()` to receive its vehicle, parcels and load.
+- The card uses `output()` to send a parcel ID to the parent for removal.
+- Angular displays recipient names as text with `{{ }}`, so HTML in a name cannot run as code.

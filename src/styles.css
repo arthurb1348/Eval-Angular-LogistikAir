@@ -1,1 +1,12 @@
 /* You can add global styles to this file, and also import other style files */
+
+@import 'tailwindcss';
+
+@plugin "daisyui" {
+    themes: corporate --default;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--color-base-200);
+}

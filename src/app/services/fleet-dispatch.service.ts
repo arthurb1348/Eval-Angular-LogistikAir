@@ -71,4 +71,14 @@ export class FleetDispatchService {
             ),
         );
     }
+
+    removeParcel(parcelId: string): void {
+        this.parcelState.update((parcels) =>
+            parcels.map((parcel) =>
+                parcel.id === parcelId ? { ...parcel, vehicleId: null } : parcel,
+            ),
+        );
+
+        this.errorMessage.set('');
+    }
 }

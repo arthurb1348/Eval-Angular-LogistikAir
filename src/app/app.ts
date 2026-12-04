@@ -1,11 +1,31 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { VehicleCardComponent } from './components/vehicle-card/vehicle-card.component';
+import { FleetDispatchService } from './services/fleet-dispatch.service';
 
 @Component({
-  imports: [],
   selector: 'app-root',
-  styleUrl: './app.css',
+  standalone: true,
+  imports: [VehicleCardComponent],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('logistik-air');
+  protected readonly fleet = inject(FleetDispatchService);
+
+  protected readonly vehicleCards = computed(() => {
+    const parcels = this.fleet.parcels();
+
+    return this.fleet.vehicles.map((vehicle) => {
+      const assignedParcels = parcels.filter(
+        (parcel) => parcel.vehicleId === vehicle.id,
+      );
+
+      const currentLoadKg = assignedParcels.reduce(
+        (total, parcel) => total + parcel.weightKg,
+        0,
+      );
+
+      return { vehicle, parcels: assignedParcels, currentLoadKg };
+    });
+  });
 }

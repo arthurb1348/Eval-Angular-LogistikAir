@@ -1,0 +1,44 @@
+<article class="card h-full border border-base-300 bg-base-100">
+    <div class="card-body gap-4 p-5">
+        <h3 class="card-title">{{ vehicle().name }}</h3>
+
+        <div>
+            <div class="mb-2 flex items-baseline justify-between gap-3">
+                <span class="text-sm">Charge embarquée</span>
+                <span class="font-semibold tabular-nums">
+                    {{ currentLoadKg() }} / {{ vehicle().maxPayloadKg }} kg
+                </span>
+            </div>
+
+            <progress
+                class="progress progress-primary block w-full"
+                [value]="currentLoadKg()"
+                [max]="vehicle().maxPayloadKg"
+                [attr.aria-label]="'Charge embarquée du ' + vehicle().name"
+                [attr.aria-valuetext]="currentLoadKg() + ' kg sur ' + vehicle().maxPayloadKg + ' kg'"
+            ></progress>
+        </div>
+
+        <ul class="divide-y divide-base-300 border-t border-base-300">
+            @for (parcel of parcels(); track parcel.id) {
+                <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-mono text-sm">{{ parcel.id }} · {{ parcel.weightKg }} kg</p>
+                        <p class="break-words font-medium">{{ parcel.recipient }}</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-ghost"
+                        [attr.aria-label]="'Retirer ' + parcel.id + ' de ' + vehicle().name"
+                        (click)="parcelRemoved.emit(parcel.id)"
+                    >
+                        Retirer
+                    </button>
+                </li>
+            } @empty {
+                <li class="pt-3">Aucun colis à bord.</li>
+            }
+        </ul>
+    </div>
+</article>
